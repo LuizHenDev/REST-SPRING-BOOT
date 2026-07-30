@@ -1,59 +1,78 @@
-# ERPANGULAR
+# ERP Industrial - Frontend Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.2.
+Interface web do sistema ERP industrial de ordens de producao (OPs). Consome a API REST Spring Boot do repositorio `REST-SPRING-BOOT`.
 
-## Development server
+## Sobre o sistema
 
-To start a local development server, run:
+O frontend oferece as telas para operar o ciclo de producao:
 
-```bash
-ng serve
-```
+- Cadastro, edicao e inativacao de produtos
+- Cadastro, edicao e inativacao de maquinas
+- Listagem e criacao de ordens de producao
+- Detalhe da ordem com resumo, progresso e mudanca de status
+- Inclusao de operacoes com maquina e tempo padrao
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Stack:
 
-## Code scaffolding
+- Angular 22
+- Angular Material
+- TypeScript
+- HttpClient com interceptor de erros
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+A API esperada fica em `http://localhost:8080` (configurado em `src/environments/environment.ts`).
 
-```bash
-ng generate component component-name
-```
+## Requisitos
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- Node.js 22.22.3+ (ou 24.15.0+ / 26+)
+- npm
+- Angular CLI (opcional, se preferir usar `ng` globalmente)
+- Backend Spring Boot rodando na porta 8080
 
-```bash
-ng generate --help
-```
+## Como executar
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+1. Suba a API do projeto `REST-SPRING-BOOT` (porta 8080).
+2. No diretorio deste projeto:
 
 ```bash
-ng test
+npm install
+npm start
 ```
 
-## Running end-to-end tests
+3. Abra o navegador em `http://localhost:4200`.
 
-For end-to-end (e2e) testing, run:
+Equivalente com Angular CLI:
 
 ```bash
-ng e2e
+npx ng serve
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Build de producao
 
-## Additional Resources
+```bash
+npm run build
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Os artefatos ficam em `dist/ERP-ANGULAR`.
+
+## Estrutura principal
+
+```
+src/app/
+  core/           models, services HTTP e interceptor
+  features/       telas de produtos, maquinas e ordens de producao
+  shared/         status badge e dialog de confirmacao
+```
+
+## Rotas
+
+| Rota | Tela |
+| --- | --- |
+| `/products` | Lista de produtos |
+| `/products/new` | Novo produto |
+| `/products/:id/edit` | Editar produto |
+| `/machines` | Lista de maquinas |
+| `/machines/new` | Nova maquina |
+| `/machines/:id/edit` | Editar maquina |
+| `/orders` | Lista de ordens |
+| `/orders/new` | Nova ordem |
+| `/orders/:id` | Detalhe da ordem e operacoes |
