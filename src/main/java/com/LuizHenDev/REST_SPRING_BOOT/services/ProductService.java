@@ -14,15 +14,16 @@ import java.util.Locale;
 
 @Service
 public class ProductService {
+
     private final ProductRepository repository;
 
-    public ProductService(ProductRepository repository){
+    public ProductService(ProductRepository repository) {
         this.repository = repository;
     }
 
     @Transactional
-    public ProductResponse create(ProductRequest request){
-        String code = request.code().trim().toUpperCase(Locale.ROOT);
+    public ProductResponse create(ProductRequest request) {
+        String code = normalizeCode(request.code());
         if (repository.existsByCode(code)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Já existe um produto com o código " + code);
@@ -36,23 +37,62 @@ public class ProductService {
         return toResponse(saved);
     }
 
-    @Transactional(readOnly = true)
-    public ProductResponse findById(Long id){
-        Product product = repository.findById(id)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Product not found" ));
+    @Transactional
+    public ProductResponse update(Long id, ProductRequest request) {
+        Product product = findActiveOrThrow(id);
+
+        String code = normalizeCode(request.code());
+        if (repository.existsByCodeAndIdNot(code, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Já existe outro produto com o código " + code);
+        }
+
+        product.setCode(code);
+        product.setName(request.name().trim());
+        product.setUnit(request.unit().trim().toUpperCase(Locale.ROOT));
+
         return toResponse(product);
     }
-    @Transactional(readOnly = true)
-    public List<ProductResponse> findAll(){
-        return repository.findAll().stream().map(this::toResponse).toList();
 
+    @Transactional
+    public void deactivate(Long id) {
+        Product product = findActiveOrThrow(id);
+        product.setActive(false);
     }
+
+    @Transactional(readOnly = true)
+    public ProductResponse findById(Long id) {
+        Product product = findActiveOrThrow(id);
+        return toResponse(product);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> findAll(String search) {
+        List<Product> products;
+        if (search == null || search.isBlank()) {
+            products = repository.findByActiveTrue();
+        } else {
+            products = repository.searchActive(search.trim());
+        }
+        return products.stream().map(this::toResponse).toList();
+    }
+
+    Product findActiveOrThrow(Long id) {
+        return repository.findByIdAndActiveTrue(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+    }
+
     private ProductResponse toResponse(Product product) {
         return new ProductResponse(
                 product.getId(),
                 product.getCode(),
                 product.getName(),
-                product.getUnit()
+                product.getUnit(),
+                product.isActive()
         );
+    }
+
+    private static String normalizeCode(String code) {
+        return code.trim().toUpperCase(Locale.ROOT);
     }
 }

@@ -6,26 +6,28 @@ import jakarta.validation.constraints.Size;
 
 @Entity
 public class Product {
+
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY )
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotBlank
     @Size(max = 30)
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = false, length = 30)
     private String code;
 
-
-
     @NotBlank
-    @Column(nullable = false, length = 150)
     @Size(max = 150)
+    @Column(nullable = false, length = 150)
     private String name;
 
     @NotBlank
-    @Column(nullable = false, length = 5)
     @Size(max = 5)
+    @Column(nullable = false, length = 5)
     private String unit;
+
+    @Column(nullable = false)
+    private boolean active = true;
 
     public Long getId() {
         return id;
@@ -57,5 +59,13 @@ public class Product {
 
     public void setUnit(String unit) {
         this.unit = unit;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

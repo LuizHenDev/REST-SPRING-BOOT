@@ -4,5 +4,6 @@ public record ProductResponse(
         Long id,
         String code,
         String name,
-        String unit
+        String unit,
+        boolean active
 ) {}

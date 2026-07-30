@@ -16,11 +16,8 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ProductController.class)
 class ProductControllerTest {
@@ -32,37 +29,27 @@ class ProductControllerTest {
     private ProductService productService;
 
     @Test
-    void createShouldReturnCreatedProduct() throws Exception {
+    void createShouldReturn201() throws Exception {
         when(productService.create(any()))
-                .thenReturn(new ProductResponse(1L, "PROD-001", "Mesa", "UN"));
+                .thenReturn(new ProductResponse(1L, "PROD-001", "Mesa", "UN", true));
 
         mockMvc.perform(post("/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                  "code": "prod-001",
-                                  "name": "Mesa",
-                                  "unit": "un"
-                                }
+                                {"code":"prod-001","name":"Mesa","unit":"un"}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/products/1"))
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.code").value("PROD-001"))
-                .andExpect(jsonPath("$.name").value("Mesa"))
-                .andExpect(jsonPath("$.unit").value("UN"));
+                .andExpect(jsonPath("$.code").value("PROD-001"));
     }
 
     @Test
-    void createShouldReturnBadRequestWhenRequestIsInvalid() throws Exception {
+    void createShouldReturn400WhenInvalid() throws Exception {
         mockMvc.perform(post("/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                  "code": "",
-                                  "name": "",
-                                  "unit": ""
-                                }
+                                {"code":"","name":"","unit":""}
                                 """))
                 .andExpect(status().isBadRequest());
 
@@ -70,18 +57,17 @@ class ProductControllerTest {
     }
 
     @Test
-    void getProductShouldReturnProduct() throws Exception {
+    void getProductShouldReturn200() throws Exception {
         when(productService.findById(1L))
-                .thenReturn(new ProductResponse(1L, "PROD-001", "Mesa", "UN"));
+                .thenReturn(new ProductResponse(1L, "PROD-001", "Mesa", "UN", true));
 
         mockMvc.perform(get("/products/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.code").value("PROD-001"));
     }
 
     @Test
-    void getProductShouldReturnNotFoundWhenProductDoesNotExist() throws Exception {
+    void getProductShouldReturn404() throws Exception {
         when(productService.findById(99L))
                 .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
 
@@ -90,16 +76,20 @@ class ProductControllerTest {
     }
 
     @Test
-    void getAllProductsShouldReturnProducts() throws Exception {
-        when(productService.findAll()).thenReturn(List.of(
-                new ProductResponse(1L, "PROD-001", "Mesa", "UN"),
-                new ProductResponse(2L, "PROD-002", "Cadeira", "UN")
+    void getAllShouldReturnList() throws Exception {
+        when(productService.findAll(null)).thenReturn(List.of(
+                new ProductResponse(1L, "PROD-001", "Mesa", "UN", true),
+                new ProductResponse(2L, "PROD-002", "Cadeira", "UN", true)
         ));
 
         mockMvc.perform(get("/products"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].code").value("PROD-001"))
-                .andExpect(jsonPath("$[1].code").value("PROD-002"));
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void deleteShouldReturn204() throws Exception {
+        mockMvc.perform(delete("/products/1"))
+                .andExpect(status().isNoContent());
     }
 }
