@@ -43,7 +43,7 @@ public class ProductService {
         return toResponse(product);
     }
     @Transactional(readOnly = true)
-    public List<ProductResponse> findall(){
+    public List<ProductResponse> findAll(){
         return repository.findAll().stream().map(this::toResponse).toList();
 
     }

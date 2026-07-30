@@ -34,6 +34,6 @@ public class ProductController {
     }
     @GetMapping
     public List<ProductResponse> getAllProduct(){
-        return productService.findall();
+        return productService.findAll();
     }
 }
