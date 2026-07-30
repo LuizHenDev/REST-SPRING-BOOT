@@ -17,6 +17,13 @@ buildNumber.properties
 *.ear
 *.nar
 
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log
+yarn-error.log
+
 # Logs
 *.log
 logs/

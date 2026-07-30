@@ -2,7 +2,7 @@
 
 API backend de um sistema ERP industrial focado no gerenciamento de **ordens de producao (OPs)**. O projeto foi desenvolvido com Spring Boot para estudo de arquitetura em camadas, validacao, persistencia JPA e exposicao de endpoints REST.
 
-A API e consumida por um frontend Angular separado, no repositorio `ERP-ANGULAR`.
+Este e o modulo `backend/` do monorepo. A API e consumida pelo frontend Angular em `frontend/` (veja o [README da raiz](../README.md)).
 
 ## Sobre o sistema
 
@@ -50,13 +50,14 @@ controller  ->  service  ->  repository  ->  H2 (JPA)
 
 - Java 21+
 - Maven 3.9+ (ou use o IntelliJ para rodar a classe `Startup`)
-- (Opcional) Node.js 22+ e Angular CLI, se for subir o frontend
 
 ## Como executar a API
 
+Todos os comandos abaixo rodam a partir do diretorio `backend/`.
+
 ### Pelo IntelliJ
 
-1. Abra o projeto `REST-SPRING-BOOT`
+1. Abra o monorepo e importe o projeto Maven a partir de `backend/pom.xml`
 2. Localize a classe `com.LuizHenDev.REST_SPRING_BOOT.Startup`
 3. Execute o metodo `main`
 4. A API ficara disponivel em `http://localhost:8080`
@@ -182,22 +183,19 @@ Os dados sao reiniciados a cada restart da aplicacao.
 
 ## Frontend
 
-O frontend Angular fica em um repositorio separado:
-
-```
-C:\Users\D0G3\Documents\Projetos\ERP-ANGULAR
-```
+O frontend Angular fica em `frontend/`, no mesmo monorepo.
 
 ### Como executar o frontend
 
 1. Certifique-se de que a API esta rodando em `http://localhost:8080`
-2. No diretorio do frontend:
+2. Na raiz do monorepo:
 
 ```bash
+cd frontend
 npm install
 npm start
 ```
 
 3. Acesse `http://localhost:4200`
 
-A interface permite cadastrar produtos, criar ordens de producao, gerenciar status e adicionar/alterar operacoes do roteiro.
+A interface permite cadastrar produtos, criar ordens de producao, gerenciar status e adicionar/alterar operacoes do roteiro. Detalhes em [frontend/README.md](../frontend/README.md).

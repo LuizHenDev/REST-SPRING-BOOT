@@ -1,6 +1,6 @@
 # ERP Industrial - Frontend Angular
 
-Interface web do sistema ERP industrial de ordens de producao (OPs). Consome a API REST Spring Boot do repositorio `REST-SPRING-BOOT`.
+Interface web do sistema ERP industrial de ordens de producao (OPs). Este e o modulo `frontend/` do monorepo e consome a API REST Spring Boot em `backend/` (veja o [README da raiz](../README.md)).
 
 ## Sobre o sistema
 
@@ -30,8 +30,8 @@ A API esperada fica em `http://localhost:8080` (configurado em `src/environments
 
 ## Como executar
 
-1. Suba a API do projeto `REST-SPRING-BOOT` (porta 8080).
-2. No diretorio deste projeto:
+1. Suba a API do modulo `backend/` (porta 8080): `cd backend && mvn spring-boot:run`
+2. No diretorio `frontend/`:
 
 ```bash
 npm install
